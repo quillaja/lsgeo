@@ -99,13 +99,17 @@ impl Searcher {
     fn search_patterns(&self) -> impl Iterator<Item = PathBuf> {
         let recurse = if self.recurse { "**/" } else { "" };
         let mut search_patterns: Vec<PathBuf> = Vec::new();
-        for ext in &self.exts {
-            let pattern = format!("{}/{}*{}", self.path, recurse, ext);
-            let Ok(abs_pattern) = std::path::absolute(Path::new(&pattern)) else {
-                println!("{}: {}", "Error".red(), pattern);
-                continue;
-            };
-            search_patterns.push(abs_pattern);
+        if self.exts.iter().any(|ext| self.path.ends_with(ext)) {
+            search_patterns.push(PathBuf::from(self.path.clone()));
+        } else {
+            for ext in &self.exts {
+                let pattern = format!("{}/{}*{}", self.path, recurse, ext);
+                let Ok(abs_pattern) = std::path::absolute(Path::new(&pattern)) else {
+                    println!("{}: {}", "Error".red(), pattern);
+                    continue;
+                };
+                search_patterns.push(abs_pattern);
+            }
         }
         return search_patterns.into_iter();
     }
