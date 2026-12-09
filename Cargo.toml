@@ -1,6 +1,6 @@
 [package]
 name = "lsgeo"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 description = "Find geospatial vector formats and list layer and field information."
 
